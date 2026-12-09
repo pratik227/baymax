@@ -1,2 +1,2 @@
 # Optional: fully on-device speech-to-text on Apple Silicon (needs `brew install ffmpeg`)
-mlx-whisper>=0.4
+mlx-whisper>=0.4.3

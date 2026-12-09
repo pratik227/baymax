@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0] - 2026-12-09
+
+### Changed
+- **Python 3.12 or newer is now required** (Python 3.10 is end-of-life; FastAPI 0.165+ and uvicorn 0.55+ need 3.11+).
+- `run.sh` checks the Python version, picks 3.12+ automatically, and rebuilds an outdated `.venv`.
+- Dependencies: fastapi >= 0.165.2, uvicorn >= 0.55.0, httpx >= 0.29.0, pytest >= 9.2.0, mlx-whisper >= 0.4.3.
+- CI tests on Python 3.12, 3.13 and 3.14. Actions: checkout, setup-python and setup-node moved to v7.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

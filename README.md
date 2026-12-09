@@ -7,7 +7,7 @@
 **A gentle health companion that reads your FHIR health record and talks to MedGemma, all on your Mac. No cloud.**
 
 [![CI](https://github.com/pratik227/baymax/actions/workflows/ci.yml/badge.svg)](https://github.com/pratik227/baymax/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
 ![MedGemma](https://img.shields.io/badge/model-MedGemma-4285F4?logo=google&logoColor=white)
 ![FHIR R4](https://img.shields.io/badge/FHIR-R4-E0565B)
@@ -56,7 +56,7 @@ labs, medications and allergies **before** it answers. Nothing leaves `localhost
 
 ## Quick start
 
-Requires macOS on Apple Silicon (Linux works too), Python 3.10+, and [Ollama](https://ollama.com) or
+Requires macOS on Apple Silicon (Linux works too), Python 3.12+, and [Ollama](https://ollama.com) or
 [LM Studio](https://lmstudio.ai).
 
 ```bash

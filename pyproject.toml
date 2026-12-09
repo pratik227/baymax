@@ -1,10 +1,16 @@
+[project]
+name = "baymax"
+version = "0.2.0"
+description = "Local, privacy-first healthcare companion inspired by Baymax"
+requires-python = ">=3.12"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
 
 [tool.ruff]
 line-length = 130
-target-version = "py310"
+target-version = "py312"
 extend-exclude = [".venv"]
 
 [tool.ruff.lint]
