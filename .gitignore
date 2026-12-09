@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Personal health data: never commit
+data/*
+!data/uploads/
+data/uploads/*
+!data/uploads/.gitkeep
+
+# Tooling / OS
+.playwright-mcp/
+.DS_Store
+.idea/
+.vscode/
+*.log

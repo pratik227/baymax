@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security issue or triage miss
+    url: https://github.com/pratik227/baymax/security/advisories/new
+    about: Please report these privately.

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Baymax · Personal Healthcare Companion</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><ellipse cx='32' cy='32' rx='30' ry='22' fill='white' stroke='%23ddd'/><circle cx='20' cy='32' r='6'/><circle cx='44' cy='32' r='6'/><rect x='20' y='31' width='24' height='2'/></svg>" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Urgent care banner (driven by the backend triage guardrail) -->
+  <div id="triage-banner" class="triage hidden" role="alert" aria-live="assertive">
+    <div class="triage-icon" aria-hidden="true">!</div>
+    <div class="triage-body">
+      <strong id="triage-headline"></strong>
+      <span id="triage-reasons"></span>
+    </div>
+    <a class="triage-call" id="triage-call" href="tel:911">Call 911</a>
+    <button class="triage-close" id="triage-close" aria-label="Dismiss alert">×</button>
+  </div>
+
+  <div class="app">
+    <!-- ======================== Sidebar: FHIR record ======================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+        <span>Baymax <small>local health companion</small></span>
+      </div>
+
+      <section class="card patient-card">
+        <div class="avatar" id="p-initial">·</div>
+        <div>
+          <div class="p-name" id="p-name">Loading record…</div>
+          <div class="p-meta" id="p-meta"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>Latest vitals</h3>
+        <div class="vitals" id="vitals"></div>
+      </section>
+
+      <section class="panel">
+        <h3>Allergies</h3>
+        <div class="chips" id="allergies"></div>
+      </section>
+
+      <section class="panel">
+        <h3>Active medications</h3>
+        <ul class="list" id="meds"></ul>
+      </section>
+
+      <section class="panel">
+        <h3>Conditions</h3>
+        <div class="chips" id="conditions"></div>
+      </section>
+
+      <section class="panel">
+        <h3>Labs outside range</h3>
+        <ul class="list" id="labs"></ul>
+      </section>
+
+      <section class="panel" id="checkins-panel">
+        <h3>Recent check-ins</h3>
+        <ul class="list" id="checkins"></ul>
+      </section>
+
+      <section class="panel">
+        <h3>Add records</h3>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="file-input" accept=".pdf,image/*,.json" multiple hidden />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+          <span><b>Drop lab PDFs or photos</b><br />or a FHIR .json bundle</span>
+        </label>
+        <ul class="list docs" id="docs"></ul>
+        <button class="link-btn" id="reset-btn">Reset to sample patient</button>
+      </section>
+
+      <footer class="side-foot">
+        <span class="dot" id="llm-dot"></span><span id="llm-status">Checking local model…</span>
+      </footer>
+    </aside>
+
+    <!-- ======================== Main: Baymax + chat ======================== -->
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn only-mobile" id="toggle-sidebar" aria-label="Show health record">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+        <div class="privacy-pill" title="All processing happens on this Mac">● On-device · no cloud</div>
+        <div class="top-actions">
+          <button class="icon-btn" id="tts-toggle" aria-pressed="false" title="Speak replies aloud">
+            <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="stage" id="stage">
+        <div class="face-wrap" id="face-wrap" data-state="idle">
+          <svg class="face" viewBox="0 0 320 210" aria-hidden="true">
+            <defs>
+              <radialGradient id="shade" cx="45%" cy="35%" r="75%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="70%" stop-color="#f7f6f4" />
+                <stop offset="100%" stop-color="#e9e6e2" />
+              </radialGradient>
+            </defs>
+            <ellipse class="ring" cx="160" cy="105" rx="152" ry="98" />
+            <ellipse class="head" cx="160" cy="105" rx="140" ry="88" fill="url(#shade)" />
+            <g class="eyes">
+              <rect x="112" y="102" width="96" height="5" rx="2.5" class="bridge" />
+              <circle cx="108" cy="104.5" r="17" class="eye" />
+              <circle cx="212" cy="104.5" r="17" class="eye" />
+            </g>
+          </svg>
+          <div class="face-caption" id="face-caption">Hello. I am Baymax, your personal healthcare companion.</div>
+        </div>
+      </section>
+
+      <section class="chat" id="chat" aria-live="polite"></section>
+
+      <!-- Discomfort scale -->
+      <section class="scale-panel hidden" id="scale-panel" aria-label="Discomfort check-in">
+        <div class="scale-head">
+          <div>
+            <h4>On a scale of 1 to 10, how would you rate your discomfort?</h4>
+            <p class="muted" id="scale-word">Moderate</p>
+          </div>
+          <button class="icon-btn" id="scale-close" aria-label="Close check-in"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        </div>
+        <div class="scale-row">
+          <span class="scale-face" id="scale-face" aria-hidden="true"></span>
+          <input type="range" id="pain" min="1" max="10" step="1" value="4" aria-label="Discomfort from 1 to 10" />
+          <output id="pain-out" for="pain">4</output>
+        </div>
+        <div class="ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+        <div class="loc-row" id="loc-row">
+          <button data-loc="Head">Head</button><button data-loc="Chest">Chest</button><button data-loc="Abdomen">Abdomen</button>
+          <button data-loc="Back">Back</button><button data-loc="Joints / limbs">Joints / limbs</button>
+          <button data-loc="Throat">Throat</button><button data-loc="Skin">Skin</button><button data-loc="General">General</button>
+        </div>
+        <div class="scale-foot">
+          <input type="text" id="symptoms" placeholder="Anything else? e.g. dull ache since this morning" maxlength="300" />
+          <button class="primary" id="send-checkin">Send check-in</button>
+        </div>
+      </section>
+
+      <form class="composer" id="composer">
+        <button type="button" class="icon-btn scale-btn" id="scale-btn" title="Discomfort check-in (1–10)">
+          <svg viewBox="0 0 24 24"><path d="M3 17h18M6 17V9m4 8V6m4 11v-6m4 6V8" /></svg>
+          <span>1–10</span>
+        </button>
+        <textarea id="input" rows="1" placeholder="Tell me how you are feeling…" autocomplete="off"></textarea>
+        <button type="button" class="icon-btn mic" id="mic-btn" title="Voice input">
+          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+        </button>
+        <button type="submit" class="send" id="send-btn" aria-label="Send">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+      </form>
+      <p class="disclaimer">Baymax is a supportive companion, not a doctor. For diagnosis or urgent symptoms, contact a licensed clinician. In an emergency call 911.</p>
+    </main>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

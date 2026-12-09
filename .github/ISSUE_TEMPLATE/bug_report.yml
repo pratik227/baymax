@@ -1,0 +1,29 @@
+name: Bug report
+description: Something is broken
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "⚠️ **Do not paste real health data.** Use the sample patient or synthetic data. Report triage misses or security issues privately (see SECURITY.md)."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model and server
+      placeholder: "medgemma2 via Ollama 0.40 / LM Studio 0.3.x"
+  - type: input
+    id: env
+    attributes:
+      label: Mac / OS / browser
+      placeholder: "M5 Pro, macOS 26, Safari 26"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server log (from the terminal running run.sh)
+      render: text
